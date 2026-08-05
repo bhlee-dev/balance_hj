@@ -2,7 +2,8 @@
 
 **구조**: GitHub Pages (프론트엔드, `index.html` 단일 파일) + Firebase Auth (인증) + Firestore (DB).  
 외부 서버 없음. 운영 비용 0원. 저장소는 **public** — 시크릿·ID류 커밋 금지.  
-Google Apps Script(`Code.gs`) + Google Sheets는 백업 용도로만 잔존 (모든 변경사항 실시간 자동 백업 + 필요 시 스마트 동기화로 복구).
+Google Apps Script(`Code.gs`) + Google Sheets는 **백업 전용** (모든 변경사항 실시간 자동 백업 + 필요 시 스마트 동기화로 복구).
+집계는 전부 클라이언트에서 수행하며, GAS가 노출하는 엔드포인트는 `addExpense`/`updateExpense`/`deleteExpense`/`smartSync`/`getAllExpenses` 5개뿐이다.
 
 형제 앱: snowball_hj(자산관리, snowball-hj.web.app), trip_hj(여행경비, trip-hj.web.app). 앱 스위처로 상호 이동하며, trip의 "가계부 내보내기"가 이 앱의 `expenses`에 `여행/숙박` 카테고리로 기록함.
 
@@ -11,12 +12,12 @@ Google Apps Script(`Code.gs`) + Google Sheets는 백업 용도로만 잔존 (모
 ## ⚠️ 절대 건드리지 말 것 (실수 시 앱 즉시 파손)
 
 ### Firebase Config 객체 — 클라이언트 노출은 정상
-`index.html:875~`의 `firebaseConfig` 객체(apiKey 포함)는 클라이언트 코드에 공개되어 있으며, 이는 Firebase 표준 방식이다.  
+`index.html`의 `firebaseConfig` 객체(apiKey 포함)는 클라이언트 코드에 공개되어 있으며, 이는 Firebase 표준 방식이다.  
 Security Rules로 접근 제어하므로 apiKey 노출 자체는 문제없다.  
 config 값 삭제·변경 시 Firebase 연결 자체가 끊김.
 
 ### Auth 방식 — PIN + "00" suffix
-`submitPin()`(`index.html:2474~`)에서 사용자가 입력한 PIN 뒤에 `"00"`을 붙여 Firebase 이메일/비밀번호 인증(`hj@ledger.com`)을 수행한다.  
+`submitPin()`(`index.html`에서 검색)에서 사용자가 입력한 PIN 뒤에 `"00"`을 붙여 Firebase 이메일/비밀번호 인증(`hj@ledger.com`)을 수행한다.  
 이 suffix 로직을 변경하면 기존 세션이 전부 무효화되어 재로그인 불가. **trip_hj의 가계부 내보내기도 같은 PIN으로 이 앱에 재인증**하므로 두 앱이 함께 깨짐.  
 세션은 `browserLocalPersistence`로 유지 — 탭을 닫아도 로그인 상태 유지.
 
@@ -31,8 +32,21 @@ config 값 삭제·변경 시 Firebase 연결 자체가 끊김.
 **신규 기록은 `doc()` → `setDoc` 패턴 유지 (`addDoc` 금지)**  
 `doc(collection(db,'expenses'))`로 ID를 먼저 만들어 `syncToGoogleSheet({...data, docId: ref.id})`에 전달해야 시트 H열에 docId가 들어간다. docId 없는 백업 행은 동기화 진단이 비교하지 못해 시트에 중복 행이 누적된다.
 
+### Firestore 쓰기는 `await` 금지 — 대신 `.catch`가 실패를 보여야 함
+오프라인 퍼시스턴스가 켜져 있어(`initializeFirestore` + `persistentLocalCache`) 오프라인에서는
+`setDoc`/`updateDoc`/`deleteDoc`의 프로미스가 **온라인 복귀까지 resolve되지 않는다**.
+`await`로 바꾸면 저장 버튼이 무한 로딩에 걸린다.
+낙관적 UI를 유지하되 `.catch`에서 `setBtnError`/실패 토스트를 띄우고, `_saveSeq`/`_failedSaveSeq`로
+실패한 시도의 `resetForm()`을 취소해 입력을 보존한다. `.catch`를 `console.error`만 하도록
+되돌리면 쓰기가 거부돼도 "기록이 추가되었습니다"가 뜨는 유령 기록 문제가 재발한다.
+
+### 캐시 무효화는 3종 세트
+저장·삭제 후 `state.cache`(30초 TTL), `_allExpensesCache`(검색), `state._annualRawData`(연간 원본,
+**TTL 없음**)를 모두 비워야 한다. 마지막 것을 빠뜨리면 고정비 수정 후 연간 세금 팝업이
+수정 전 값을 계속 보여준다.
+
 ### GAS 백업 Content-Type — `text/plain`
-`syncToGoogleSheet()`(`index.html:1016~`)의 fetch 헤더는 `'Content-Type': 'text/plain'` 유지.  
+`syncToGoogleSheet()`의 fetch 헤더는 `'Content-Type': 'text/plain'` 유지.  
 GAS는 `application/json` POST를 보안상 차단하므로, `application/json`으로 변경하면 백업이 막힘.  
 앱 자체(Firestore)는 동작하지만 Google Sheets 백업 데이터가 소실됨.
 
@@ -63,14 +77,13 @@ GAS 수정 전에는 `clasp pull`로 배포본과 로컬 일치를 먼저 확인
 | `--ls-tight` ~ `--ls-wider` | 자간 |
 | `--bg`, `--surface-1/2/3` | 배경·카드 색 |
 | `--accent` | 강조색 (단색, 그라디언트 없음) |
-| `--husband`, `--wife` | 지출 목록 pill(`.pill-husband`/`.pill-wife`) 전용 — seg-ctrl active에 쓰지 말 것 |
 
 **예외1**: `.summary-card-amount`는 3열 고밀도 레이아웃 특성상 `clamp(13px, 3.8vw, 22px)` 직접 사용.  
 CSS 토큰(`--text-h1` 등)으로 되돌리면 375px 화면에서 금액 줄바꿈 재발. 건드리지 말 것.
 
 **예외2 — Active State 하드코딩**:  
 - Segmented Control(`.seg-btn.active`): `background:#FFFFFF; color:#121212` (CSS 변수 아님)  
-- Chip 버튼(`.quick-pill.active`): `border:1px solid rgba(255,255,255,0.8); color:#FFFFFF`
+- Chip 버튼(`.quick-pill.active` / `.filter-chip.active`): `border:1px solid rgba(255,255,255,0.5); background:rgba(255,255,255,0.10); color:#FFFFFF`
 
 ---
 
@@ -81,7 +94,23 @@ CSS 토큰(`--text-h1` 등)으로 되돌리면 375px 화면에서 금액 줄바�
 - **카테고리 통합**: 고정비(관리비·가스비 등)는 별도 폼 없이 기록 탭 분류 세그먼트 `고정비` 선택 후 항목 드롭다운으로 입력.
 - **항상 다크모드**: 라이트 모드 분기 없음.
 - **사용자 식별자**: `'희'`(남편), `'정'`(아내), `'희정'`(공동비 전용, 고정비에만 사용). 구버전 DB 레코드에 `'남편'`/`'아내'` 잔존 — 프론트에서 자동 호환 처리. 신규 코드에 `'남편'`/`'아내'` 하드코딩 금지.
+- **스와이프 닫기는 `initSheetGestures()` 단일 구현**: 모든 바텀시트의 아래로-스와이프 닫기는 이 함수의 `[시트id, 오버레이id, 닫기함수]` 목록 하나로만 처리한다. 신규 시트는 `LAYERS`·`Z_OVERLAYS`와 **함께** 이 목록에도 등록할 것. 과거 파일 끝에 별도 구현(`setupSwipeToDismiss`)을 덧붙였다가 핸들러가 이중으로 걸리고, 모듈 스코프 밖이라 닫기 함수 호출이 항상 실패한 사고가 있었다.
 - **시트 z-index 동적 스태킹** (trip_hj와 동일 패턴, 세 앱 통일): `initBackGuard()`의 MutationObserver가 오버레이 `.show` 변화를 감지해 `manageZ()`로 **열린 순서대로 z-index(`350+seq`)를 부여** — 늦게 연 오버레이가 항상 위(DOM 순서·CSS 정적 z-index 무관). 다른 시트 위에 겹쳐 떠도 가려지지 않게 하는 근본책. `Z_OVERLAYS` 목록(모달 오버레이만, `monthly-search-wrap` 같은 인라인 요소 제외)으로 관리하며, 호출부(`classList.add('show')`)는 그대로 두고 중앙에서 처리. 신규 모달 오버레이 추가 시 `LAYERS`와 `Z_OVERLAYS`에 함께 등록할 것.
+
+---
+
+## 릴리스 버전 규칙
+
+버전 문자열은 **세 곳을 항상 함께** 올린다 (현재 `v1.0.0`):
+
+| 위치 | 값 |
+|---|---|
+| `index.html` `#header-version` | `v1.0.0` |
+| `index.html` 설정 시트 "버전 정보" | `v1.0.0` |
+| `sw.js` `const CACHE` | `balance-v1.0.0` |
+
+`sw.js`의 `CACHE`를 안 올리면 서비스워커가 CDN·폰트를 cache-first로 영구 고정하므로
+Firebase SDK 버전을 바꿔도 기존 설치에 반영되지 않는다.
 
 ---
 
@@ -91,6 +120,6 @@ CSS 토큰(`--text-h1` 등)으로 되돌리면 375px 화면에서 금액 줄바�
 |---|---|---|
 | PIN 입력해도 로그인 안 됨 | Firebase Auth 비밀번호 불일치 또는 네트워크 오류 | 브라우저 콘솔에서 Firebase Auth 오류 코드 확인 |
 | 데이터 불러오지 못했어요 | Firestore 연결 실패 또는 오프라인 캐시 만료 | Firebase Console → Firestore 접속 가능 여부 확인 |
-| 시트 백업이 지연되거나 실패함 | 일시적 네트워크 오류 | 데이터 관리 → **동기화 진단하기** → 동기화 실행 (smartSync가 수동으로 강제 동기화 수행) |
+| 시트 백업이 지연되거나 실패함 | 일시적 네트워크 오류 | 헤더 **기어 아이콘**(`#header-manage`) → 설정 시트 → **백업 동기화 진단** → **동기화 진단하기** → 동기화 실행 (smartSync가 수동으로 강제 동기화 수행) |
 | 시트 백업이 계속 실패 | GAS 배포본이 구버전이거나 authorizeOnce 미승인 | `clasp pull`로 배포본 확인, GAS 편집기 실행 로그 확인 |
 | GitHub Pages 반영 안 됨 | `main` 브랜치에 푸시 안 됨 | `git push origin main` 후 1~2분 대기 |
