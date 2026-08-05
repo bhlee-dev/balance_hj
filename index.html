@@ -1136,8 +1136,8 @@ async function onSaveExpense() {
     localStorage.setItem('recentItems_' + userVal, JSON.stringify(recent.slice(0, 20)));
     localStorage.setItem('lastCategory_' + userVal, catVal);
 
+    // 두 번째 인자로 "이 시도가 이미 실패했는가"를 넘겨 성공 토스트와 폼 초기화를 함께 막는다
     showSaveSuccess(() => {
-      if (_failedSaveSeq === seq) return;        // 쓰기가 실패했으면 폼을 비우지 않고 재시도할 수 있게 둔다
       if (state.editingRowIndex) {
         const rt = state.returnTab || 'home';
         state.editingRowIndex = null; state.returnTab = null; state.categoryManuallySet = false;
@@ -1146,7 +1146,7 @@ async function onSaveExpense() {
       } else {
         resetForm();
       }
-    });
+    }, () => _failedSaveSeq === seq);
   } catch (e) {
     // 동기 예외(DOM 접근 실패 등) 전용 — Firestore 쓰기 실패는 위 onWriteFail이 처리한다
     console.error('저장 처리 중 오류', e);
@@ -1217,12 +1217,23 @@ function processToastQueue() {
     }, 300);
   }, 2500);
 }
-function showSaveSuccess(cb) {
+// isStale: 이 저장 시도가 이미 실패했는지 알려주는 콜백 (onSaveExpense가 _failedSaveSeq로 판정)
+// 성공 토스트를 즉시 띄우면 쓰기가 거부됐을 때 "기록이 추가되었습니다" 직후 "저장에 실패했습니다"가
+// 연달아 떠 사용자를 속인다. 짧은 유예 뒤 실패가 없을 때만 띄운다.
+// 오프라인에서는 쓰기 프로미스가 pending으로 남아 거부가 오지 않으므로 정상적으로 성공 토스트가 뜬다.
+const SAVE_TOAST_GRACE_MS = 600;
+function showSaveSuccess(cb, isStale = () => false) {
   state.isLoading = false;
   const btn = document.getElementById('save-btn');
   btn.textContent = '✓ 완료'; btn.style.opacity = ''; btn.style.pointerEvents = 'none';
-  showToast(state.editingRowIndex ? '수정되었습니다.' : '기록이 추가되었습니다.');
-  setTimeout(() => { btn.textContent = state.editingRowIndex ? '수정하기' : '저장하기'; btn.style.pointerEvents = ''; if (cb) cb(); }, 1500);
+  const msg = state.editingRowIndex ? '수정되었습니다.' : '기록이 추가되었습니다.';
+  setTimeout(() => { if (!isStale()) showToast(msg); }, SAVE_TOAST_GRACE_MS);
+  setTimeout(() => {
+    if (isStale()) return;   // 실패 시 버튼은 setBtnError가 이미 '✕ 실패'로 잡고 있다
+    btn.textContent = state.editingRowIndex ? '수정하기' : '저장하기';
+    btn.style.pointerEvents = '';
+    if (cb) cb();
+  }, 1500);
 }
 
 // ====================================================
