@@ -2058,7 +2058,7 @@ function resetForm() {
   document.getElementById('expense-item').value = '';
   document.getElementById('expense-item-select').value = '관리비';
   const subEl = document.getElementById('expense-subcat');
-  if (subEl) subEl.value = '식비';
+  if (subEl) subEl.value = '식비/주류'; // 구버전 축약명('식비')은 option에 없어 value가 ''이 되고 저장이 막힘
   document.getElementById('expense-amount').value = '';
   document.getElementById('expense-memo').value = '';
   document.getElementById('memo-count').textContent = '0';
@@ -2093,7 +2093,10 @@ function fillFormWithExpense(data) {
   const sub = document.getElementById('expense-subcat');
 
   if (state.selectedMajorCat === '생활비' && sub) sub.value = cat;
-  if (state.selectedMajorCat === '고정비' && FIXED_BREAKDOWN_ITEMS.includes(editItem)) {
+  // 판정 기준은 드롭다운에 실제 존재하는 항목(MONTHLY_FIXED_ITEMS)이어야 한다.
+  // FIXED_BREAKDOWN_ITEMS는 '전기요금'을 포함하는데 #expense-item-select에는 그 option이 없어,
+  // 전기요금 기록을 수정하면 select가 공백이 되고 아래 else가 아닌 이 분기를 타 항목명이 소실됐다.
+  if (state.selectedMajorCat === '고정비' && MONTHLY_FIXED_ITEMS.includes(editItem)) {
     sel.value = editItem; document.getElementById('expense-item').value = '';
   } else {
     sel.value = '관리비'; document.getElementById('expense-item').value = editItem;
@@ -2171,6 +2174,7 @@ function initBackGuard() {
     { id: 'datepicker-overlay',   close: () => closeDatePicker() },
     { id: 'filter-sheet-overlay', close: () => closeSheetOverlay('filter-sheet-overlay') },
     { id: 'data-mgmt-overlay',    close: () => closeSheetOverlay('data-mgmt-overlay') },
+    { id: 'manage-overlay',       close: () => closeSheetOverlay('manage-overlay') },
     { id: 'app-switcher-overlay', close: () => closeSheetOverlay('app-switcher-overlay') },
     { id: 'monthly-search-wrap',  close: () => closeMonthlySearch() },
   ];
@@ -2201,7 +2205,7 @@ function initBackGuard() {
   // 열린 순서대로 z를 부여해 늦게 연 오버레이가 항상 위로 오게 한다(DOM 순서 무관).
   // monthly-search-wrap은 인라인 검색바(모달 아님)라 제외.
   const Z_BASE = 350;
-  const Z_OVERLAYS = ['confirm-overlay','action-sheet-overlay','datepicker-overlay','filter-sheet-overlay','data-mgmt-overlay','app-switcher-overlay'];
+  const Z_OVERLAYS = ['confirm-overlay','action-sheet-overlay','datepicker-overlay','filter-sheet-overlay','data-mgmt-overlay','manage-overlay','app-switcher-overlay'];
   const _zShown = new Set();
   let _zSeq = 0;
   function manageZ() {
@@ -2224,14 +2228,18 @@ function initBackGuard() {
   window.showTab = function () { _showTab.apply(this, arguments); sync(); };
 }
 
-// 시트 스와이프 다운 닫기 제스처
+// 시트 스와이프 다운 닫기 제스처 — 모든 바텀시트의 유일한 구현체.
+// 닫기 동작이 오버레이마다 다르므로(액션시트는 _actionData 리셋, 날짜선택은 전용 함수) 명시적으로 매핑한다.
+// 신규 시트 추가 시 이 목록에도 등록할 것. 별도 구현을 덧붙이면 핸들러가 이중으로 걸린다.
 function initSheetGestures() {
   [
-    ['action-sheet', 'action-sheet-overlay'],
-    ['filter-sheet', 'filter-sheet-overlay'],
-    ['data-mgmt-sheet', 'data-mgmt-overlay'],
-    ['app-switcher-sheet', 'app-switcher-overlay']
-  ].forEach(([panelId, overlayId]) => {
+    ['action-sheet',       'action-sheet-overlay', () => closeActionSheet()],
+    ['filter-sheet',       'filter-sheet-overlay', () => closeSheetOverlay('filter-sheet-overlay')],
+    ['data-mgmt-sheet',    'data-mgmt-overlay',    () => closeSheetOverlay('data-mgmt-overlay')],
+    ['manage-sheet',       'manage-overlay',       () => closeSheetOverlay('manage-overlay')],
+    ['app-switcher-sheet', 'app-switcher-overlay', () => closeSheetOverlay('app-switcher-overlay')],
+    ['datepicker-sheet',   'datepicker-overlay',   () => closeDatePicker()]
+  ].forEach(([panelId, overlayId, closeFn]) => {
     const panel = document.getElementById(panelId);
     if (!panel) return;
     let startY = 0, dy = 0, dragging = false;
@@ -2248,8 +2256,9 @@ function initSheetGestures() {
       if (!dragging) return;
       dragging = false;
       if (dy > 80) {
-        if (overlayId === 'action-sheet-overlay') closeActionSheet();
-        else closeSheetOverlay(overlayId);
+        closeFn();
+        // closeDatePicker처럼 transform을 정리하지 않는 닫기 경로가 있어 여기서 항상 되돌린다
+        setTimeout(() => { panel.style.transform = ''; }, 220);
       } else {
         panel.style.transition = 'transform .2s ease';
         panel.style.transform = '';
@@ -2871,89 +2880,6 @@ document.getElementById('as-snowball-btn').addEventListener('click', () => {
 document.getElementById('as-trip-btn').addEventListener('click', () => {
   window.location.href = 'https://trip-hj.web.app';
 });
-</script>
-<!-- Swipe-to-dismiss Script -->
-<script>
-function setupSwipeToDismiss() {
-  const overlays = document.querySelectorAll('[id$="-overlay"], .sheet-overlay');
-  overlays.forEach(overlay => {
-    const sheet = overlay.querySelector('[id$="-sheet"], .sheet-box, .bottom-sheet');
-    if (!sheet) return;
-
-    let startY = 0;
-    let currentY = 0;
-    let isDragging = false;
-    let isAtTop = true;
-
-    sheet.addEventListener('touchstart', (e) => {
-      let scrollable = e.target;
-      while (scrollable && scrollable !== sheet) {
-        const style = window.getComputedStyle(scrollable);
-        if ((style.overflowY === 'auto' || style.overflowY === 'scroll') && scrollable.scrollHeight > scrollable.clientHeight) {
-          break;
-        }
-        scrollable = scrollable.parentElement;
-      }
-      if (!scrollable || scrollable === sheet) {
-        const style = window.getComputedStyle(sheet);
-        if ((style.overflowY === 'auto' || style.overflowY === 'scroll') && sheet.scrollHeight > sheet.clientHeight) {
-          scrollable = sheet;
-        } else {
-          scrollable = null;
-        }
-      }
-      
-      isAtTop = scrollable ? scrollable.scrollTop <= 0 : true;
-      if (!isAtTop) return;
-      
-      startY = e.touches[0].clientY;
-      currentY = startY;
-      isDragging = true;
-      sheet.style.transition = 'none';
-    }, { passive: true });
-
-    sheet.addEventListener('touchmove', (e) => {
-      if (!isDragging || !isAtTop) return;
-      currentY = e.touches[0].clientY;
-      const diffY = currentY - startY;
-
-      if (diffY > 0) {
-        if (e.cancelable) e.preventDefault();
-        sheet.style.transform = `translateY(${diffY}px)`;
-      } else {
-        isDragging = false;
-        sheet.style.transform = '';
-      }
-    }, { passive: false });
-
-    sheet.addEventListener('touchend', (e) => {
-      if (!isDragging) return;
-      isDragging = false;
-      sheet.style.transition = 'transform 0.25s cubic-bezier(0.32, 0.72, 0, 1)';
-      
-      const diffY = currentY - startY;
-      if (diffY > 80) {
-        sheet.style.transform = `translateY(100%)`;
-        setTimeout(() => {
-          if (typeof closeSheetOverlay === 'function') {
-            closeSheetOverlay(overlay.id);
-          } else if (typeof closeSheet === 'function') {
-            closeSheet(overlay.id);
-          } else {
-            overlay.classList.remove('show');
-          }
-          setTimeout(() => sheet.style.transform = '', 50);
-        }, 250);
-      } else {
-        sheet.style.transform = '';
-      }
-    });
-  });
-}
-document.addEventListener('DOMContentLoaded', setupSwipeToDismiss);
-if (document.readyState === 'complete' || document.readyState === 'interactive') {
-  setupSwipeToDismiss();
-}
 </script>
 </body>
 </html>

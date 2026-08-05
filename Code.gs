@@ -9,15 +9,6 @@ const ALLOWED_USERS = ['희', '정', '희정', '남편', '아내']; // 구 데�
 const ALLOWED_CATEGORIES = ['식비/주류','교통/차량','주거/생활','쇼핑/의료','취미/여가','여행/숙박','고정비','기타'];
 
 // ====================================================
-// 최초 1회 설정 함수 — GAS 편집기에서 직접 실행
-// ====================================================
-function setupSpreadsheetId() {
-  // 실제 Spreadsheet ID로 교체 후 실행
-  PropertiesService.getScriptProperties().setProperty('SPREADSHEET_ID', 'YOUR_SPREADSHEET_ID');
-  Logger.log('SPREADSHEET_ID 저장 완료');
-}
-
-// ====================================================
 // 유틸리티
 // ====================================================
 // Config.gs(gitignore, GAS에만 존재)의 SPREADSHEET_ID_FALLBACK을 폴백으로 사용
