@@ -990,6 +990,9 @@ let _mFilter = { sort: 'date_desc', cat: '', user: '' };
 let _mFilterPending = { sort: 'date_desc', cat: '', user: '' };
 let _mSearch = '';
 let _allExpensesCache = null;
+// 저장 시도 일련번호 — 비동기 쓰기 실패가 도착했을 때 어느 시도의 성공 UI를 취소할지 구분한다
+let _saveSeq = 0;
+let _failedSaveSeq = -1;
 
 const state = {
   currentTab: 'home',
@@ -1084,9 +1087,11 @@ async function fetchExpenses(year, month) {
 // ====================================================
 async function syncToGoogleSheet(action, expenseData, docId) {
   const user = auth.currentUser;
-  if (!user) return;
+  // 아래 두 조기 반환은 시트 백업을 통째로 건너뛴다 — 무음이면 백업 누락을 알아챌 방법이 없으므로 반드시 남긴다
+  if (!user) { console.warn('[GAS Sync] 로그인 세션이 없어 시트 백업을 건너뜀'); return; }
   let token;
-  try { token = await user.getIdToken(); } catch(e) { return; }
+  try { token = await user.getIdToken(); }
+  catch(e) { console.warn('[GAS Sync] ID 토큰 발급 실패로 시트 백업을 건너뜀:', e); return; }
   const payload = { action: action, token: token };
   if (expenseData) payload.data = expenseData;
   if (docId) payload.docId = docId;
@@ -1154,21 +1159,30 @@ async function onSaveExpense() {
   };
 
   setBtnLoading(true);
+  // 쓰기를 await하지 않는 이유: 오프라인 퍼시스턴스가 켜져 있어(initializeFirestore) 오프라인에서는
+  // 쓰기 프로미스가 온라인 복귀까지 resolve되지 않는다. await하면 저장 버튼이 무한 로딩에 걸린다.
+  // 대신 낙관적 UI를 띄우되, 실패 시 아래 onWriteFail이 성공 UI를 취소하고 폼 내용을 보존한다.
+  const seq = ++_saveSeq;
+  const onWriteFail = (e) => {
+    console.error('Firestore 저장 실패', e);
+    _failedSaveSeq = seq;                       // showSaveSuccess 콜백의 resetForm을 취소
+    setBtnError('저장에 실패했습니다. 다시 시도해주세요.');
+  };
   try {
     if (state.editingRowIndex) {
-      updateDoc(doc(db, 'expenses', String(state.editingRowIndex)), data)
-        .catch(e => console.error('Firestore 수정 실패', e));
+      updateDoc(doc(db, 'expenses', String(state.editingRowIndex)), data).catch(onWriteFail);
       syncToGoogleSheet('updateExpense', data, String(state.editingRowIndex));
     } else {
       // doc()으로 ID를 먼저 생성해야 시트 백업(H열 docId)에 ID가 들어감 — 비면 동기화 진단이 영원히 "추가 필요"로 잡아 시트에 중복 행 누적
       const newData = { ...data, createdAt: new Date().toISOString() };
       const ref = doc(collection(db, 'expenses'));
-      setDoc(ref, newData).catch(e => console.error('Firestore 저장 실패', e));
+      setDoc(ref, newData).catch(onWriteFail);
       syncToGoogleSheet('addExpense', { ...newData, docId: ref.id });
     }
     _allExpensesCache = null;
     state.cache = {}; // 30초 클라이언트 캐시 전체 클리어 (yearly_raw_ 포함 — 부분 무효화는 키 누락으로 유령 잔상 발생)
-    
+    state._annualRawData = null; // 연간 원본 캐시는 TTL이 없어 여기서 명시적으로 버려야 세금 팝업 잔상이 안 남음
+
     let recent = JSON.parse(localStorage.getItem('recentItems_' + userVal) || '[]');
     recent = recent.filter(i => i !== itemVal);
     recent.unshift(itemVal);
@@ -1176,17 +1190,19 @@ async function onSaveExpense() {
     localStorage.setItem('lastCategory_' + userVal, catVal);
 
     showSaveSuccess(() => {
+      if (_failedSaveSeq === seq) return;        // 쓰기가 실패했으면 폼을 비우지 않고 재시도할 수 있게 둔다
       if (state.editingRowIndex) {
         const rt = state.returnTab || 'home';
         state.editingRowIndex = null; state.returnTab = null; state.categoryManuallySet = false;
-        resetForm(); 
-        window.showTab(rt); 
+        resetForm();
+        window.showTab(rt);
       } else {
         resetForm();
       }
     });
   } catch (e) {
-    console.error('Firestore 저장 실패', e);
+    // 동기 예외(DOM 접근 실패 등) 전용 — Firestore 쓰기 실패는 위 onWriteFail이 처리한다
+    console.error('저장 처리 중 오류', e);
     setBtnError('저장에 실패했습니다.');
   }
 }
@@ -1194,15 +1210,25 @@ async function onSaveExpense() {
 async function doDeleteExpense(rowIndex, name) {
   try {
     deleteDoc(doc(db, 'expenses', String(rowIndex)))
-      .catch(e => console.error('Firestore 삭제 실패', e));
+      .catch(e => {
+        // 삭제가 거부되면 목록에서 사라진 행을 되살려 "지워진 것처럼 보이는" 유령 상태를 막는다
+        console.error('Firestore 삭제 실패', e);
+        _allExpensesCache = null;
+        state.cache = {};
+        state._annualRawData = null;
+        loadMonthlyData();
+        showToast('삭제에 실패했습니다. 다시 시도해주세요.');
+      });
     syncToGoogleSheet('deleteExpense', null, String(rowIndex));
     _allExpensesCache = null;
     state.cache = {}; // 삭제 항목의 연/월을 모르므로 전체 클리어 (검색에서 다른 달 항목 삭제 시 잔상 방지)
+    state._annualRawData = null;
 
-    loadMonthlyData(); 
+    loadMonthlyData();
     showToast(`'${name}' 내역이 삭제되었습니다.`);
   } catch(e) {
-    console.error('Firestore 삭제 실패', e);
+    // 동기 예외 전용 — Firestore 삭제 실패는 위 .catch가 처리한다
+    console.error('삭제 처리 중 오류', e);
     showToast('삭제 중 오류가 발생했습니다.');
   }
 }
