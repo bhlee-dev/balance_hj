@@ -101,13 +101,13 @@ CSS 토큰(`--text-h1` 등)으로 되돌리면 375px 화면에서 금액 줄바�
 
 ## 릴리스 버전 규칙
 
-버전 문자열은 **세 곳을 항상 함께** 올린다 (현재 `v1.0.0`):
+버전 문자열은 **세 곳을 항상 함께** 올린다 (현재 `v1.1.0`):
 
 | 위치 | 값 |
 |---|---|
-| `index.html` `#header-version` | `v1.0.0` |
-| `index.html` 설정 시트 "버전 정보" | `v1.0.0` |
-| `sw.js` `const CACHE` | `balance-v1.0.0` |
+| `index.html` `#header-version` | `v1.1.0` |
+| `index.html` 설정 시트 "버전 정보" | `v1.1.0` |
+| `sw.js` `const CACHE` | `balance-v1.1.0` |
 
 `sw.js`의 `CACHE`를 안 올리면 서비스워커가 CDN·폰트를 cache-first로 영구 고정하므로
 Firebase SDK 버전을 바꿔도 기존 설치에 반영되지 않는다.
