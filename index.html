@@ -31,10 +31,6 @@
   --accent-bg:    rgba(255,255,255,0.07);
   --accent-glow:  rgba(0,0,0,0);
   /* ── Users — 밝기만으로 구분 ───────────────────── */
-  --husband:      rgba(245,245,247,0.65);
-  --husband-bg:   rgba(255,255,255,0.06);
-  --wife:         rgba(245,245,247,0.40);
-  --wife-bg:      rgba(255,255,255,0.04);
   --fixed:        rgba(255,255,255,0.32);
   --fixed-bg:     rgba(255,255,255,0.04);
   /* ── Text ────────────────────────────────────────── */
@@ -129,7 +125,6 @@ body{display:flex;flex-direction:column;align-items:stretch}
 .tab-icon-svg{width:22px;height:22px;display:block;flex-shrink:0}
 
 /* ══════════════════════════════════════════════ CARDS ═══ */
-.card{background:var(--surface-1);border-radius:var(--radius-card);padding:var(--sp-5);margin:0 16px 12px;border:1px solid var(--border)}
 .num{font-variant-numeric:tabular-nums}
 .skeleton{background:var(--surface-2);border-radius:var(--radius-sm);animation:pulse 2s infinite}
 @keyframes pulse{0%,100%{opacity:.28}50%{opacity:.60}}
@@ -139,23 +134,10 @@ body{display:flex;flex-direction:column;align-items:stretch}
 .btn:active{transform:scale(0.97);opacity:.88}
 .btn-primary{background:var(--accent);color:#0C0C0D;height:52px;font-size:var(--text-body);width:100%;font-weight:var(--fw-bold)}
 .btn-primary:disabled{opacity:.30;cursor:not-allowed}
-.btn-sm{height:34px;padding:0 14px;font-size:var(--text-caption);font-weight:var(--fw-medium);border-radius:var(--radius-sm)}
-.btn-ghost{background:transparent;color:var(--accent);font-size:var(--text-caption);font-weight:var(--fw-medium);padding:4px 10px;border-radius:var(--radius-sm)}
 
 /* ════════════════════════════════════════════════ PILLS ═══ */
-.user-pill{display:inline-block;padding:2px 9px;border-radius:var(--radius-pill);font-size:var(--text-micro);font-weight:var(--fw-medium)}
-.pill-husband{background:var(--husband-bg);color:var(--husband)}
-.pill-wife{background:var(--wife-bg);color:var(--wife)}
-.pill-common{background:rgba(255,255,255,0.07);color:rgba(245,245,247,0.52)}
 
 /* ══════════════════════════════════════ HOME EXPENSE LIST ═══ */
-.expense-item{display:flex;justify-content:space-between;align-items:flex-start;padding:15px 0;border-bottom:1px solid var(--border)}
-.expense-item:last-child{border-bottom:none}
-.expense-icon{font-size:22px;flex-shrink:0;width:28px;text-align:center;line-height:1}
-.expense-name{font-size:var(--text-body);font-weight:var(--fw-medium);color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
-.expense-date{font-size:var(--text-caption);color:var(--text-muted);display:flex;align-items:baseline;overflow:hidden}
-.expense-memo{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#8E8E93;font-size:var(--text-micro)}
-.expense-amount{font-size:var(--text-body);font-weight:var(--fw-semibold);color:var(--text);font-variant-numeric:tabular-nums;letter-spacing:var(--ls-snug)}
 /* ══════════════════════════════════ SHARED INNER LAYOUT ═══ */
 .ei-emoji{font-size:22px;flex-shrink:0;width:30px;text-align:center;line-height:1}
 .ei-mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;padding-right:12px}
@@ -169,31 +151,10 @@ body{display:flex;flex-direction:column;align-items:stretch}
 .section-header{font-size:var(--text-h2);font-weight:var(--fw-semibold);color:var(--text);padding:var(--sp-6) var(--sp-5) var(--sp-3);letter-spacing:var(--ls-normal)}
 
 /* ════════════════════════════════════════════════ FORM ═══ */
-.form-group{margin-bottom:20px}
-.form-label{font-size:var(--text-caption);font-weight:var(--fw-medium);color:var(--text-sub);margin-bottom:9px;letter-spacing:var(--ls-normal)}
-.form-input{width:100%;height:52px;border:1px solid var(--border-mid);border-radius:var(--radius-md);background:var(--surface-2);color:var(--text);font-size:var(--text-body);font-family:inherit;padding:0 16px;outline:none;transition:border-color .2s ease-in-out;font-variant-numeric:tabular-nums}
-.form-input:focus{border-color:var(--accent)}
-.form-input.error{border-color:var(--danger)}
-select.form-input{appearance:none;-webkit-appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238E8E93' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;padding-right:44px}
-select.form-input option{background:#2C2C2E;color:#F5F5F7}
 .form-error{font-size:var(--text-micro);font-weight:var(--fw-medium);color:var(--danger);margin-top:5px}
-textarea.form-input{height:auto;padding:14px 16px;resize:none;line-height:1.6}
 
-.user-btns{display:flex;gap:8px}
-.user-select-btn{display:flex;align-items:center;justify-content:center;flex:1;height:52px;border-radius:var(--radius-md);border:1px solid var(--border-mid);background:var(--surface-2);color:var(--text-muted);font-size:var(--text-body);font-weight:var(--fw-medium);cursor:pointer;transition:background .2s ease-in-out,border-color .2s ease-in-out,color .2s ease-in-out;-webkit-tap-highlight-color:transparent;font-family:inherit}
-.user-select-btn.active-husband{background:var(--husband-bg);color:var(--husband);border-color:var(--husband)}
-.user-select-btn.active-wife{background:var(--wife-bg);color:var(--wife);border-color:var(--wife)}
-.user-select-btn.error{border-color:var(--danger)}
 
-.category-grid{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
-.category-grid::-webkit-scrollbar{display:none}
-.cat-btn{display:flex;align-items:center;justify-content:center;flex-shrink:0;gap:5px;height:44px;padding:0 16px;border-radius:var(--radius-pill);border:1px solid var(--border-mid);background:var(--surface-2);color:var(--text-muted);font-size:var(--text-caption);font-weight:var(--fw-medium);white-space:nowrap;cursor:pointer;transition:background .2s ease-in-out,border-color .2s ease-in-out,color .2s ease-in-out,transform .2s ease-in-out;-webkit-tap-highlight-color:transparent;font-family:inherit}
-.cat-btn:active{transform:scale(0.96)}
-.cat-btn .cat-emoji{font-size:15px}
-.cat-btn.active{background:var(--text);color:var(--bg);border-color:transparent}
-.cat-btn.error{border-color:var(--danger)}
 
-.quick-pills{display:flex;gap:8px;margin-top:10px}
 .quick-pill{display:flex;align-items:center;justify-content:center;height:34px;padding:0 14px;border-radius:10px;border:1px solid transparent;background:var(--surface-2);color:#8E8E93;font-size:var(--text-micro);font-weight:var(--fw-medium);cursor:pointer;-webkit-tap-highlight-color:transparent;font-family:inherit;transition:all 0.2s ease-in-out}
 .quick-pill:active{transform:scale(0.96)}
 .quick-pill.active{border:1px solid rgba(255,255,255,0.5);background:rgba(255,255,255,0.10);color:#FFFFFF}
@@ -202,9 +163,6 @@ textarea.form-input{height:auto;padding:14px 16px;resize:none;line-height:1.6}
 .amount-pill{display:flex;align-items:center;justify-content:center;height:34px;padding:0 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.10);background:var(--surface-2);color:#8E8E93;font-size:var(--text-micro);font-weight:var(--fw-medium);cursor:pointer;-webkit-tap-highlight-color:transparent;font-family:inherit;transition:all 0.2s ease-in-out;font-variant-numeric:tabular-nums}
 .amount-pill:active{transform:scale(0.96);border:1px solid rgba(255,255,255,0.8);color:#FFFFFF}
 
-.amount-wrap{position:relative;display:flex;align-items:center}
-.amount-wrap .form-input{padding-right:36px}
-.amount-unit{position:absolute;right:16px;font-size:var(--text-caption);font-weight:var(--fw-regular);color:var(--text-muted);pointer-events:none}
 
 #edit-banner{display:none;background:rgba(200,162,74,0.08);color:var(--warning);border:1px solid rgba(200,162,74,0.18);border-radius:var(--radius-md);padding:12px 16px;font-size:var(--text-caption);font-weight:var(--fw-medium);align-items:center;justify-content:space-between;margin-bottom:14px}
 #edit-banner.show{display:flex}
@@ -212,7 +170,6 @@ textarea.form-input{height:auto;padding:14px 16px;resize:none;line-height:1.6}
 
 #save-btn-wrap{position:relative;overflow:hidden;border-radius:var(--radius-md);margin-top:6px}
 #save-btn{position:relative}
-.btn-check-svg{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none}
 
 /* ══════════════════════════════════════ FORM CARD ═══ */
 .form-card{background:var(--surface-1);border-radius:var(--radius-md);margin-bottom:16px;overflow:hidden}
@@ -287,7 +244,6 @@ input[type="date"].form-card-input{-webkit-appearance:none;appearance:none}
 #monthly-search-input{background:transparent;border:none;outline:none;color:var(--text);font-size:var(--text-body);font-family:inherit;flex:1;min-width:0;caret-color:var(--accent)}
 #monthly-search-input::placeholder{color:var(--text-muted)}
 #monthly-search-close{background:none;border:none;color:#6B7280;cursor:pointer;padding:4px;display:flex;align-items:center;-webkit-tap-highlight-color:transparent;flex-shrink:0}
-.ei-item-date{font-size:11px;color:#6B7280;margin-top:2px;font-variant-numeric:tabular-nums}
 #filter-sheet-overlay{position:fixed;inset:0;background:rgba(0,0,0,.58);z-index:200;display:none;align-items:flex-end;justify-content:center}
 #filter-sheet-overlay.show{display:flex}
 #filter-sheet{background:var(--surface-1);border-radius:var(--radius-xl) var(--radius-xl) 0 0;border:1px solid var(--border-mid);border-bottom:none;padding:8px 16px calc(28px + env(safe-area-inset-bottom,0px));width:100%;max-width:430px;max-height:80vh;overflow-y:auto}
@@ -298,8 +254,6 @@ input[type="date"].form-card-input{-webkit-appearance:none;appearance:none}
 .filter-chip:active{transform:scale(0.96)}
 
 /* ════════════════════════════════ DATA MGMT SHEET ═══ */
-#home-summary-card{position:relative}
-/* removed home-sync-btn */
 #data-mgmt-overlay{position:fixed;inset:0;background:rgba(0,0,0,.58);z-index:200;display:none;align-items:flex-end;justify-content:center}
 #data-mgmt-overlay.show{display:flex}
 #data-mgmt-sheet{background:var(--surface-1);border-radius:var(--radius-xl) var(--radius-xl) 0 0;border:1px solid var(--border-mid);border-bottom:none;padding:8px 16px calc(28px + env(safe-area-inset-bottom,0px));width:100%;max-width:430px;max-height:85vh;overflow-y:auto;min-height:260px}
@@ -388,7 +342,7 @@ input[type="date"].form-card-input{-webkit-appearance:none;appearance:none}
 
 /* ══════════════════════════════ HOME SUMMARY CARD ═══ */
 #tab-home{padding-left:var(--sp-5);padding-right:var(--sp-5)}
-#home-summary-card{background:var(--surface-1);border-radius:var(--radius-card);padding:var(--sp-5);margin:20px 0 12px;border:1px solid var(--border)}
+#home-summary-card{position:relative;background:var(--surface-1);border-radius:var(--radius-card);padding:var(--sp-5);margin:20px 0 12px;border:1px solid var(--border)}
 .home-month-label{font-size:var(--text-micro);font-weight:var(--fw-regular);color:var(--text-muted);margin-bottom:14px;letter-spacing:var(--ls-wide);text-transform:uppercase}
 .home-total{font-size:var(--text-hero);font-weight:var(--fw-bold);color:var(--text);font-variant-numeric:tabular-nums;line-height:1.05;letter-spacing:var(--ls-tight)}
 .home-pace{font-size:var(--text-micro);color:var(--text-sub);margin-top:6px;min-height:14px;font-variant-numeric:tabular-nums}
@@ -412,12 +366,10 @@ input[type="date"].form-card-input{-webkit-appearance:none;appearance:none}
 .dash-amount{font-size:var(--text-body);font-weight:var(--fw-semibold);color:var(--text);font-variant-numeric:tabular-nums;letter-spacing:var(--ls-snug)}
 
 /* ═══════════════════════════════════ MISC ELEMENTS ═══ */
-.char-counter{text-align:right;font-size:var(--text-micro);color:var(--text-muted);margin-top:5px}
 @keyframes slideIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 .slide-in{animation:slideIn .22s ease-out both}
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
 .btn-shake{animation:shake .45s ease-in-out}
-.select-on-focus::selection{background:var(--accent-bg)}
 
 /* ══════════════════════════════════ DATE PICKER SHEET ═══ */
 #datepicker-overlay{position:fixed;inset:0;z-index:400;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,0);pointer-events:none;transition:background .25s ease}
@@ -448,8 +400,6 @@ input[type="date"].form-card-input{-webkit-appearance:none;appearance:none}
 #pin-submit:disabled{opacity:.32}
 
 /* ══════════════════════════ DATE INPUT NORMALIZE ═══ */
-input[type="date"].form-input{font-size:var(--text-body);text-align:left;-webkit-appearance:none;appearance:none}
-input[type="date"].form-input::-webkit-date-and-time-value{text-align:left}
 /* ══════════════════════════ MANAGE OVERLAY (MONOCHROME ZEN) ═══ */
 #header-manage{background:none;border:none;color:var(--text-muted);cursor:pointer;padding:6px;margin:-6px;display:flex;align-items:center;-webkit-tap-highlight-color:transparent;transition:opacity .15s,color .15s}
 #header-manage:active{opacity:.55}
@@ -487,7 +437,7 @@ input[type="date"].form-input::-webkit-date-and-time-value{text-align:left}
       </div>
       <div class="manage-group">
         <div class="manage-group-title">가계부 설정</div>
-        <button class="manage-item" type="button" onclick="alert('고정비 및 카테고리 편집 기능은 준비 중입니다.')">
+        <button class="manage-item" type="button" id="manage-categories-btn">
           <span>분류 기준 및 고정비</span>
           <span class="manage-item-chevron">›</span>
         </button>
@@ -922,7 +872,6 @@ input[type="date"].form-input::-webkit-date-and-time-value{text-align:left}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-app.js";
 import { 
-  getFirestore, 
   initializeFirestore, 
   persistentLocalCache, 
   persistentSingleTabManager,
@@ -934,7 +883,6 @@ import {
   deleteDoc, 
   query, 
   where,
-  writeBatch,
   orderBy,
   limit
 } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
@@ -980,7 +928,6 @@ const CATEGORY_EMOJI = {
   '고정비':'🏢', '기타':'📦',
   '식비':'🍽️', '교통':'🚗', '생활':'🏠', '의료':'🛍️', '여가':'⛰️'
 };
-const CATEGORIES = ['식비/주류','교통/차량','주거/생활','쇼핑/의료','취미/여가','여행/숙박','고정비'];
 const FIXED_BREAKDOWN_ITEMS = ['주담대', '관리비', '도시가스', '수도요금', '전기요금', '세금'];
 const MONTHLY_FIXED_ITEMS   = ['주담대', '관리비', '도시가스', '수도요금', '세금'];
 const DAY_KO = ['일','월','화','수','목','금','토'];
@@ -997,13 +944,10 @@ let _failedSaveSeq = -1;
 
 const state = {
   currentTab: 'home',
-  currentYear: new Date().getFullYear(),
-  currentMonth: new Date().getMonth() + 1,
   monthlyYear: new Date().getFullYear(),
   monthlyMonth: new Date().getMonth() + 1,
   annualYear: new Date().getFullYear(),
   selectedUser: (() => { let u=localStorage.getItem('lastUser')||'희'; return u==='남편'?'희':u==='아내'?'정':u; })(),
-  selectedCategory: null,
   selectedMajorCat: null,
   editingRowIndex: null, // Firestore Document ID 저장용
   returnTab: null,
@@ -1011,7 +955,6 @@ const state = {
   cache: {},
   isLoading: false,
   availableYears: [],
-  pendingAction: null,
   annualView: 'summary'
 };
 
@@ -1285,64 +1228,41 @@ function showSaveSuccess(cb) {
 // 서버 집계 로직 클라이언트화
 // ====================================================
 function calcMonthlySummary(year, month, data) {
-  let livingTotal = 0, fixedTotal = 0, husbandTotal = 0, wifeTotal = 0;
-  const CAT_NORMALIZE = {'식비':'식비/주류','생활':'주거/생활','교통':'교통/차량','여가':'취미/여가','의료':'쇼핑/의료'};
-  const byCategory = {'식비/주류':0,'교통/차량':0,'주거/생활':0,'쇼핑/의료':0,'취미/여가':0,'여행/숙박':0,'고정비':0};
-  const dailyTotals = {};
+  let livingTotal = 0, fixedTotal = 0;
 
   data.forEach(row => {
     const amount = Number(row.amount) || 0;
-    const cat = row.category;
-    const user = row.user;
-
-    if (cat === '고정비') fixedTotal += amount;
+    if (row.category === '고정비') fixedTotal += amount;
     else livingTotal += amount;
-
-    if (user === '남편' || user === '희') husbandTotal += amount;
-    else if (user === '아내' || user === '정') wifeTotal += amount;
-
-    const normalCat = CAT_NORMALIZE[cat] || cat;
-    if (byCategory[normalCat] !== undefined) byCategory[normalCat] += amount;
-    else byCategory['주거/생활'] += amount;
-
-    dailyTotals[row.date] = (dailyTotals[row.date] || 0) + amount;
   });
 
-  return {
-    success: true, year, month,
-    total: livingTotal + fixedTotal, livingTotal, fixedTotal,
-    husbandTotal, wifeTotal, byCategory, dailyTotals
-  };
+  return { year, month, total: livingTotal + fixedTotal, livingTotal, fixedTotal };
 }
 
 function calcYearlySummary(year, data) {
   const monthData = {};
-  for (let m = 1; m <= 12; m++) monthData[m] = { living: 0, fixed: 0, husband: 0, wife: 0 };
+  for (let m = 1; m <= 12; m++) monthData[m] = { living: 0, fixed: 0 };
 
   data.forEach(row => {
     const m = parseInt(row.date.slice(5, 7), 10);
     if (m < 1 || m > 12) return;
     const amount = Number(row.amount) || 0;
-    
+
     if (row.category === '고정비') monthData[m].fixed += amount;
     else monthData[m].living += amount;
-
-    if (row.user === '남편' || row.user === '희') monthData[m].husband += amount;
-    else if (row.user === '아내' || row.user === '정') monthData[m].wife += amount;
   });
 
   const months = [];
-  let yearTotal = 0, yearLiving = 0, yearFixed = 0, yearHusband = 0, yearWife = 0;
+  let yearTotal = 0, yearLiving = 0, yearFixed = 0;
 
   for (let m = 1; m <= 12; m++) {
     const living = monthData[m].living;
     const fixed = monthData[m].fixed;
     const total = living + fixed;
-    months.push({ month: m, total, living, fixed, husband: monthData[m].husband, wife: monthData[m].wife });
+    months.push({ month: m, total, living, fixed });
     yearTotal += total; yearLiving += living; yearFixed += fixed;
-    yearHusband += monthData[m].husband; yearWife += monthData[m].wife;
   }
-  return { success: true, year, months, yearTotal, yearLiving, yearFixed, yearHusband, yearWife };
+  return { year, months, yearTotal, yearLiving, yearFixed };
 }
 
 function calcYearlyFixedBreakdown(year, data) {
@@ -1373,7 +1293,7 @@ function calcYearlyFixedBreakdown(year, data) {
   Object.values(result).forEach(m => FIXED_BREAKDOWN_ITEMS.forEach(n => totals[n] += m[n]));
   const activeItems = FIXED_BREAKDOWN_ITEMS.filter(n => totals[n] > 0);
 
-  return { success: true, months: Object.values(result), activeItems };
+  return { months: Object.values(result), activeItems };
 }
 
 async function getAvailableYears() {
@@ -1417,7 +1337,6 @@ window.showTab = function(tabName) {
 async function loadHomeData() {
   const now = new Date();
   const year = now.getFullYear(), month = now.getMonth() + 1;
-  state.currentYear = year; state.currentMonth = month;
   document.getElementById('header-month').textContent = `${year}년 ${month}월`;
 
   const prevMonth = month === 1 ? 12 : month - 1;
@@ -2485,9 +2404,27 @@ async function applySmartSync(diff) {
 }
 
 
+// 오프라인 배너 — 요소와 CSS는 있었지만 .show를 켜는 코드가 없어 표시된 적이 없었다.
+// 오프라인 퍼시스턴스가 켜져 있어 오프라인 상태를 알리는 것이 특히 중요하다(쓰기가 지연 반영됨).
+function initOfflineBar() {
+  const bar = document.getElementById('offline-bar');
+  const header = document.getElementById('app-header');
+  if (!bar) return;
+  const sync = () => {
+    const off = !navigator.onLine;
+    bar.textContent = off ? '오프라인 — 기록은 저장되며 연결되면 자동 반영돼요' : '';
+    bar.classList.toggle('show', off);
+    if (header) header.classList.toggle('with-offline', off);
+  };
+  window.addEventListener('online', sync);
+  window.addEventListener('offline', sync);
+  sync();
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   initSheetGestures();
   initBackGuard();
+  initOfflineBar();
 
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -2716,6 +2653,10 @@ document.addEventListener('DOMContentLoaded', () => {
       console.warn('캐시 정리 실패 — 새로고침만 수행합니다', e);
     }
     window.location.reload();
+  });
+  // native alert 대신 앱 공통 토스트 사용 (준비 중 플레이스홀더)
+  document.getElementById('manage-categories-btn').addEventListener('click', () => {
+    showToast('고정비 및 카테고리 편집 기능은 준비 중입니다.');
   });
   document.getElementById('sync-diagnose-btn').addEventListener('click', runSyncDiagnosis);
   document.getElementById('sync-retry-btn').addEventListener('click', runSyncDiagnosis);
