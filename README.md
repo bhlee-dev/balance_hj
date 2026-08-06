@@ -4,7 +4,7 @@
 
 > **구조 변천**: 초기에는 GAS가 화면까지 서빙하는 구조였으나, 현재는
 > **GitHub Pages(프론트) + Firebase Auth/Firestore(인증·DB)** 구조로 전환되었고
-> GAS + Google Sheets는 **백업 전용**으로만 남아 있다. (v1.1.0)
+> GAS + Google Sheets는 **백업 전용**으로만 남아 있다. (v1.2.0)
 
 ---
 
@@ -28,7 +28,7 @@
 | 인증 | Firebase Auth, PIN 4자리 + `"00"` suffix, `browserLocalPersistence` 세션 유지 |
 | DB | Firestore `expenses` 컬렉션 |
 | 백업 | GAS 웹앱 → Google Sheets `RAW_DATA` 시트 |
-| PWA | manifest + service worker + 홈화면 아이콘(₩), safe-area 대응. 캐시 이름은 `sw.js`의 `CACHE`(`balance-v1.1.0`) — 릴리스마다 버전과 함께 올릴 것 |
+| PWA | manifest + service worker + 홈화면 아이콘(₩), safe-area 대응. 캐시 이름은 `sw.js`의 `CACHE`(`balance-v1.2.0`) — 릴리스마다 버전과 함께 올릴 것 |
 | 저장소 | github.com/bhlee-dev/balance_hj (**public** — 시크릿은 Config.gs로 분리) |
 
 ---

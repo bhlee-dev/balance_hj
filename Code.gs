@@ -171,10 +171,6 @@ function addExpense(data) {
     const sheet = getSheet(RAW_SHEET);
     sheet.appendRow([date, item, category, user, amount, memo, createdAt, docId]);
 
-    // 해당 날짜의 년/월 캐시 무효화
-    const year = parseInt(date.slice(0, 4), 10);
-    const month = parseInt(date.slice(5, 7), 10);
-
     return { success: true };
   } catch (e) {
     return { success: false, error: e.message };
@@ -209,22 +205,8 @@ function updateExpense(docId, data) {
     const rowIndex = findRowByDocId(sheet, docId);
     if (rowIndex === -1) return { success: false, error: '시트에서 해당 항목을 찾을 수 없습니다.' };
 
-    // 업데이트 전 기존 날짜 읽기 (날짜 변경 시 이전 월 캐시도 무효화)
-    const oldDateVal = sheet.getRange(rowIndex, 1).getValue();
-    const oldDateStr = typeof oldDateVal === 'string' ? oldDateVal
-      : Utilities.formatDate(new Date(oldDateVal), 'Asia/Seoul', 'yyyy-MM-dd');
-
     // A~F열만 수정, G열(created_at), H열(docId) 유지
     sheet.getRange(rowIndex, 1, 1, 6).setValues([[date, item, category, user, amount, memo]]);
-
-    const year = parseInt(date.slice(0, 4), 10);
-    const month = parseInt(date.slice(5, 7), 10);
-
-    // 날짜가 변경된 경우 이전 월도 무효화
-    const oldYear = parseInt(oldDateStr.slice(0, 4), 10);
-    const oldMonth = parseInt(oldDateStr.slice(5, 7), 10);
-    if (oldYear !== year || oldMonth !== month) {
-    }
 
     return { success: true };
   } catch (e) {
@@ -242,15 +224,7 @@ function deleteExpense(docId) {
     const rowIndex = findRowByDocId(sheet, docId);
     if (rowIndex === -1) return { success: false, error: '시트에서 해당 항목을 찾을 수 없습니다.' };
 
-    // 삭제 전 날짜 읽어서 캐시 무효화
-    const dateVal = sheet.getRange(rowIndex, 1).getValue();
     sheet.deleteRow(rowIndex);
-
-    if (dateVal) {
-      const dateStr = Utilities.formatDate(new Date(dateVal), 'Asia/Seoul', 'yyyy-MM-dd');
-      const year = parseInt(dateStr.slice(0, 4), 10);
-      const month = parseInt(dateStr.slice(5, 7), 10);
-    }
 
     return { success: true };
   } catch (e) {

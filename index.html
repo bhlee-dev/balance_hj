@@ -149,6 +149,7 @@ body{display:flex;flex-direction:column;align-items:stretch}
 
 /* ══════════════════════════════════════ SECTION HEADER ═══ */
 .section-header{font-size:var(--text-h2);font-weight:var(--fw-semibold);color:var(--text);padding:var(--sp-6) var(--sp-5) var(--sp-3);letter-spacing:var(--ls-normal)}
+.split-label{font-size:var(--text-micro);color:var(--text-sub);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* ════════════════════════════════════════════════ FORM ═══ */
 .form-error{font-size:var(--text-micro);font-weight:var(--fw-medium);color:var(--danger);margin-top:5px}
@@ -446,7 +447,7 @@ input[type="date"].form-card-input{-webkit-appearance:none;appearance:none}
         <div class="manage-group-title">앱 정보</div>
         <div class="manage-item" style="cursor:default">
           <span>버전 정보</span>
-          <span class="manage-item-sub">v1.1.0</span>
+          <span class="manage-item-sub">v1.2.0</span>
         </div>
       </div>
     </div>
@@ -459,7 +460,7 @@ input[type="date"].form-card-input{-webkit-appearance:none;appearance:none}
   <header id="app-header">
     <div id="header-title-wrap">
       <span id="header-title">가계부</span>
-      <span id="header-version">v1.1.0</span>
+      <span id="header-version">v1.2.0</span>
       <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-muted);margin-left:1px;flex-shrink:0"><polyline points="6 9 12 15 18 9"/></svg>
     </div>
     <div style="display:flex;align-items:center;gap:12px">
@@ -619,9 +620,9 @@ input[type="date"].form-card-input{-webkit-appearance:none;appearance:none}
 
     <div id="tab-monthly" class="tab-content">
       <div class="month-nav">
-        <button class="nav-btn" id="monthly-prev" type="button">‹</button>
-        <span class="month-nav-title" id="monthly-title"></span>
-        <button class="nav-btn" id="monthly-next" type="button">›</button>
+        <button class="nav-btn" id="monthly-prev" type="button" aria-label="이전 달">‹</button>
+        <span class="month-nav-title" id="monthly-title" role="button" tabindex="0" aria-label="월 선택"></span>
+        <button class="nav-btn" id="monthly-next" type="button" aria-label="다음 달">›</button>
       </div>
 
       <div class="summary-cards" id="monthly-summary-cards">
@@ -631,13 +632,15 @@ input[type="date"].form-card-input{-webkit-appearance:none;appearance:none}
       </div>
 
       <div id="monthly-user-split" style="padding:0 16px 14px;display:none">
-        <div style="display:flex;justify-content:space-between;margin-bottom:6px">
-          <span id="split-hee-label" style="font-size:var(--text-micro);color:#8E8E93;font-variant-numeric:tabular-nums">희</span>
-          <span id="split-jung-label" style="font-size:var(--text-micro);color:#8E8E93;font-variant-numeric:tabular-nums">정</span>
+        <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px">
+          <span id="split-hee-label" class="split-label">희</span>
+          <span id="split-jung-label" class="split-label">정</span>
+          <span id="split-common-label" class="split-label">공동</span>
         </div>
         <div style="display:flex;gap:2px;height:7px;border-radius:999px;overflow:hidden">
-          <div id="split-hee-bar" style="background:#F5F5F7;width:50%;transition:width 0.4s ease-in-out;min-width:0"></div>
-          <div id="split-jung-bar" style="flex:1;background:rgba(255,255,255,0.15);min-width:0"></div>
+          <div id="split-hee-bar" style="background:#F5F5F7;width:34%;transition:width 0.4s ease-in-out;min-width:0"></div>
+          <div id="split-jung-bar" style="background:rgba(255,255,255,0.38);width:33%;transition:width 0.4s ease-in-out;min-width:0"></div>
+          <div id="split-common-bar" style="flex:1;background:rgba(255,255,255,0.15);min-width:0"></div>
         </div>
       </div>
 
@@ -667,9 +670,9 @@ input[type="date"].form-card-input{-webkit-appearance:none;appearance:none}
 
     <div id="tab-annual" class="tab-content">
       <div class="month-nav">
-        <button class="nav-btn" id="annual-prev" type="button">‹</button>
-        <span class="month-nav-title" id="annual-title"></span>
-        <button class="nav-btn" id="annual-next" type="button">›</button>
+        <button class="nav-btn" id="annual-prev" type="button" aria-label="이전 해">‹</button>
+        <span class="month-nav-title" id="annual-title" role="button" tabindex="0" aria-label="연도 선택"></span>
+        <button class="nav-btn" id="annual-next" type="button" aria-label="다음 해">›</button>
       </div>
 
       <div class="summary-cards">
@@ -1562,18 +1565,31 @@ function renderMonthlySummary(s) {
 function renderMonthlyUserSplit(expenses) {
   const el = document.getElementById('monthly-user-split');
   if (!el) return;
-  let hee = 0, jung = 0;
+  // 공동(희정)을 반드시 포함해야 한다 — 빼면 막대 합계가 월 총액과 어긋난다.
+  // 고정비가 전부 '희정'이라 누락 시 한 달 지출의 70%가 사라지는 달도 있다.
+  let hee = 0, jung = 0, common = 0;
   (expenses || []).forEach(e => {
     if (e.user === '희' || e.user === '남편') hee += e.amount;
     else if (e.user === '정' || e.user === '아내') jung += e.amount;
+    else if (e.user === '희정') common += e.amount;
   });
-  const total = hee + jung;
+  const total = hee + jung + common;
   if (total === 0) { el.style.display = 'none'; return; }
-  const heePct = Math.round(hee / total * 100);
-  const jungPct = 100 - heePct;
-  document.getElementById('split-hee-label').textContent = `희  ${formatNum(hee)} (${heePct}%)`;
-  document.getElementById('split-jung-label').textContent = `정  ${formatNum(jung)} (${jungPct}%)`;
+  const pct = v => Math.round(v / total * 100);
+  const heePct = pct(hee), jungPct = pct(jung);
+  const commonPct = 100 - heePct - jungPct;   // 반올림 오차를 마지막 항목이 흡수
+  const setLabel = (id, name, amount, p, show) => {
+    const s = document.getElementById(id);
+    s.style.display = show ? '' : 'none';
+    s.textContent = `${name}  ${formatNum(amount)} (${p}%)`;
+  };
+  setLabel('split-hee-label', '희', hee, heePct, hee > 0);
+  setLabel('split-jung-label', '정', jung, jungPct, jung > 0);
+  setLabel('split-common-label', '공동', common, commonPct, common > 0);
   document.getElementById('split-hee-bar').style.width = heePct + '%';
+  document.getElementById('split-jung-bar').style.width = jungPct + '%';
+  // 공동 막대는 flex:1이라 나머지를 자동으로 채운다 (없으면 폭 0)
+  document.getElementById('split-common-bar').style.flex = common > 0 ? '1' : '0';
   el.style.display = '';
 }
 
