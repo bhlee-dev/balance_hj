@@ -7,3 +7,6 @@ script-step1.js
 sw.js
 manifest.json
 icons/**
+test/**
+package.json
+package-lock.json

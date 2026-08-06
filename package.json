@@ -1,0 +1,11 @@
+{
+  "name": "balance-hj",
+  "private": true,
+  "description": "부부 가계부 — 회귀 테스트용 개발 의존성만 포함 (앱 자체는 index.html 단일 파일, 빌드 없음)",
+  "scripts": {
+    "test": "node test/regression.js"
+  },
+  "devDependencies": {
+    "jsdom": "^27.0.0"
+  }
+}

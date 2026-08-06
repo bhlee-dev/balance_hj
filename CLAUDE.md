@@ -59,6 +59,14 @@ GAS는 `application/json` POST를 보안상 차단하므로, `application/json`�
 ID는 `Config.gs`(**gitignored**, GAS에만 push)의 `SPREADSHEET_ID_FALLBACK` + Script Properties에만 존재.  
 `getSpreadsheetId()`는 PropertiesService → Config.gs 폴백 순. ID를 Code.gs나 커밋 파일에 쓰지 말 것.
 
+### 코드 변경 후에는 `npm test`
+`test/regression.js`가 `index.html`의 module 스크립트를 그대로 실행해 검증한다(58개 항목).
+집계·목록 렌더·사용자 분리 막대·기록 폼·오버레이 등록·XSS 이스케이프를 덮는다.
+**앱을 고쳤으면 커밋 전에 돌릴 것.** 실패는 대부분 진짜 회귀다.
+수정 전 버전과 대조하려면 `node test/regression.js <옛-index.html>`.
+
+`test/**`, `package.json`, `package-lock.json`은 `.claspignore`에 등록돼 있다 — 빼면 GAS가 깨진다.
+
 ### .claspignore — clasp push 전 반드시 확인
 sw.js/manifest.json/icons/html이 GAS에 push되면 top-level `self` 참조로 **백엔드 전체가 깨짐** (실제 사고 이력).  
 GAS 수정 전에는 `clasp pull`로 배포본과 로컬 일치를 먼저 확인할 것 (과거 불일치 사고).  

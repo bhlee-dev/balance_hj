@@ -67,6 +67,27 @@
 
 ---
 
+## 회귀 테스트
+
+```bash
+npm install     # 최초 1회 (jsdom만 설치, 앱은 빌드 없음)
+npm test        # test/regression.js 실행
+```
+
+`index.html`의 module 스크립트를 그대로 꺼내 Firebase만 스텁으로 갈아끼우고 jsdom에서 실행한다.
+앱 코드는 수정하지 않으며, 집계·목록 렌더·사용자 분리 막대·기록 폼·오버레이 등록을 검증한다.
+
+이전 버전과 대조해 "무엇이 고쳐졌는지" 확인할 수도 있다:
+
+```bash
+git show <커밋>:index.html > /tmp/old.html
+node test/regression.js /tmp/old.html
+```
+
+⚠️ `test/`·`package.json`은 `.claspignore`에 등록돼 있다. 빼면 `clasp push`가 GAS로 올려 백엔드가 깨진다.
+
+---
+
 ## 배포
 
 ### 프론트엔드
