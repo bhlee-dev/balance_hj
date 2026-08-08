@@ -309,17 +309,14 @@ function smartSync(payload) {
       updated++;
     });
 
-    // 삭제 (아래쪽 행부터 — 행 번호 밀림 방지), 삭제 전 날짜 수집
+    // 삭제 (아래쪽 행부터 — 행 번호 밀림 방지)
     // deleteOrphans: docId 없는 행도 함께 삭제 — 대응 데이터는 toAdd가 docId와 함께 다시 추가함
-    const deletedDates = [];
     let delRows = toDelete
       .map(function(t) { return idMap[String(t.docId)]; })
       .filter(function(r) { return r; });
     if (payload.deleteOrphans) delRows = delRows.concat(orphanRows);
     delRows.sort(function(a, b) { return b - a; });
     delRows.forEach(function(r) {
-      const dv = sheet.getRange(r, 1).getValue();
-      if (dv) deletedDates.push(typeof dv === 'string' ? dv : Utilities.formatDate(new Date(dv), 'Asia/Seoul', 'yyyy-MM-dd'));
       sheet.deleteRow(r);
       deleted++;
     });
@@ -339,18 +336,7 @@ function smartSync(payload) {
       added++;
     });
 
-    // 영향 받은 년/월 캐시 전체 무효화
-    const months = {};
-    function markMonth(dateStr) {
-      if (!dateStr || !/^\d{4}-\d{2}/.test(dateStr)) return;
-      months[dateStr.slice(0, 7)] = true;
-    }
-    toAdd.forEach(function(i) { markMonth(String(i.date || '')); });
-    toUpdate.forEach(function(u) { markMonth(String((u.data && u.data.date) || '')); markMonth(String((u.old && u.old.date) || '')); });
-    deletedDates.forEach(markMonth);
-    Object.keys(months).forEach(function(ym) {
-    });
-
+    // (GAS측 캐시가 없어 무효화 대상이 없다 — 집계는 전부 클라이언트에서 수행)
     return { success: true, added: added, updated: updated, deleted: deleted };
   } catch (e) {
     return { success: false, error: e.message };
