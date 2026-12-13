@@ -1,4 +1,4 @@
-const CACHE = 'balance-v1.3.0';
+const CACHE = 'balance-v1.3.1';
 
 self.addEventListener('install', e => {
   e.waitUntil(

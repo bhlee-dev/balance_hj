@@ -105,18 +105,22 @@ CSS 토큰(`--text-h1` 등)으로 되돌리면 375px 화면에서 금액 줄바�
 - **사용자 식별자**: `'희'`(남편), `'정'`(아내), `'희정'`(공동비 전용, 고정비에만 사용). 구버전 DB 레코드에 `'남편'`/`'아내'` 잔존 — 프론트에서 자동 호환 처리. 신규 코드에 `'남편'`/`'아내'` 하드코딩 금지.
 - **스와이프 닫기는 `initSheetGestures()` 단일 구현**: 모든 바텀시트의 아래로-스와이프 닫기는 이 함수의 `[시트id, 오버레이id, 닫기함수]` 목록 하나로만 처리한다. 신규 시트는 `LAYERS`·`Z_OVERLAYS`와 **함께** 이 목록에도 등록할 것. 과거 파일 끝에 별도 구현(`setupSwipeToDismiss`)을 덧붙였다가 핸들러가 이중으로 걸리고, 모듈 스코프 밖이라 닫기 함수 호출이 항상 실패한 사고가 있었다.
 - **시트 z-index 동적 스태킹** (trip_hj와 동일 패턴, 세 앱 통일): `initBackGuard()`의 MutationObserver가 오버레이 `.show` 변화를 감지해 `manageZ()`로 **열린 순서대로 z-index(`350+seq`)를 부여** — 늦게 연 오버레이가 항상 위(DOM 순서·CSS 정적 z-index 무관). 다른 시트 위에 겹쳐 떠도 가려지지 않게 하는 근본책. `Z_OVERLAYS` 목록(모달 오버레이만, `monthly-search-wrap` 같은 인라인 요소 제외)으로 관리하며, 호출부(`classList.add('show')`)는 그대로 두고 중앙에서 처리. 신규 모달 오버레이 추가 시 `LAYERS`와 `Z_OVERLAYS`에 함께 등록할 것.
+- **상태바는 `default`(불투명) — 세 앱 공통, `black-translucent`로 되돌리지 말 것** (v1.3.1): v9에서 translucent로 바꿨더니, iOS가 상태바 아래로 '흐림+어둡게' 그라데이션을 상태바보다 약 33pt 더 길게 덮어 헤더 `가계부 v…`·톱니가 뿌옇게 번졌다(실기기 캡처 실측: 제목 글자 경계 대비 170, `default`인 우상향 222). 같은 캡처에서 하단 알약 탭은 화면 바닥에서 **112pt** 떠 있었다 — CSS 설계값은 `16px + 홈 인디케이터 34` = 50pt이고, 차이 62pt가 정확히 상태바 높이다. translucent에서 화면 높이 단위와 실제 그려지는 영역이 상태바만큼 어긋나는 iOS 동작으로 보인다(WebKit 버그 301994). `default`인 우상향 알약은 설계값 그대로(16pt) 앉아 있다.
+  - iOS는 이 값을 **홈 화면에 추가하는 시점에 저장**한다(WebKit 버그 316008). 바꾼 뒤엔 아이콘을 지우고 Safari에서 다시 추가해야 반영된다 — 홈 화면 앱은 저장소가 따로라 재추가 후 PIN을 다시 입력한다.
+  - 헤더·오프라인 배너의 `env(safe-area-inset-top)` 계산은 그대로 둔다: `default`에선 0이라 우상향과 같은 54px 헤더가 되고, 재추가 전(옛 설정)엔 상태바를 피한다. `#app-header.with-offline{top:40px}`도 inset 0일 때 배너 높이와 맞는다.
+  - `viewport-fit=cover`는 유지 — 하단 탭·시트가 `env(safe-area-inset-bottom)`을 쓴다.
 
 ---
 
 ## 릴리스 버전 규칙
 
-버전 문자열은 **세 곳을 항상 함께** 올린다 (현재 `v1.3.0`):
+버전 문자열은 **세 곳을 항상 함께** 올린다 (현재 `v1.3.1`):
 
 | 위치 | 값 |
 |---|---|
-| `index.html` `#header-version` | `v1.3.0` |
-| `index.html` 설정 시트 "버전 정보" | `v1.3.0` |
-| `sw.js` `const CACHE` | `balance-v1.3.0` |
+| `index.html` `#header-version` | `v1.3.1` |
+| `index.html` 설정 시트 "버전 정보" | `v1.3.1` |
+| `sw.js` `const CACHE` | `balance-v1.3.1` |
 
 `sw.js`의 `CACHE`를 안 올리면 서비스워커가 CDN·폰트를 cache-first로 영구 고정하므로
 Firebase SDK 버전을 바꿔도 기존 설치에 반영되지 않는다.
