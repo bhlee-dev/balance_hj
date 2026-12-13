@@ -258,6 +258,42 @@ check('고정비 미결제 항목 표시', () => {
   return D.getElementById('monthly-fixed-breakdown').textContent.includes('미결제') || '미결제 표기 없음';
 });
 
+// 홈 고정비는 항목별 목록이 아니라 요약 카드(결제 수 · 남은 예상 · 미결제 목록) — 상세는 월간 탭
+const homeFixedText = () => D.getElementById('dash-fixed').textContent.replace(/\s+/g, ' ');
+const PREV = [
+  { rowIndex:'p1', date:'2026-07-03', item:'도시가스', category:'고정비',    user:'희정', amount:40000, memo:'' },
+  { rowIndex:'p2', date:'2026-07-04', item:'수도요금', category:'고정비',    user:'희정', amount:20000, memo:'' },
+  { rowIndex:'p3', date:'2026-07-05', item:'도시가스', category:'주거/생활', user:'희',   amount:99999, memo:'' },
+  { rowIndex:'p4', date:'2026-07-06', item:'세금',     category:'고정비',    user:'희정', amount:77777, memo:'' },
+];
+check('홈 고정비 요약: 결제 수 · 남은 예상 · 미결제 목록', () => {
+  T.renderHomeDashboard(FIX, PREV, [], 8);
+  const t = homeFixedText();
+  if (!t.includes('3 / 5 결제')) return '결제 수 ' + t;
+  if (!t.includes('남은 예상 60,000원')) return '예상액(생활비 동명 항목 제외) ' + t;
+  if (!t.includes('미결제 · 도시가스, 수도요금')) return '미결제 목록 ' + t;
+  return true;
+});
+check('홈 고정비 요약: 세금 예상은 지난달이 아니라 작년 같은 달 기준', () => {
+  const LY = [{ rowIndex:'y1', date:'2025-08-10', item:'세금', category:'고정비', user:'희정', amount:50000, memo:'' }];
+  const curr = FIX.filter(e => e.item !== '세금');
+  T.renderHomeDashboard(curr, PREV, LY, 8);
+  return homeFixedText().includes('남은 예상 110,000원') || homeFixedText();   // 도시가스 40,000 + 수도 20,000 + 세금 50,000
+});
+check('홈 고정비 요약: 모두 결제 시 완료 문구, 기준 없으면 예상 줄 생략', () => {
+  const all = T.MONTHLY_FIXED_ITEMS.map((n, i) => ({ rowIndex:'f'+i, date:'2026-08-01', item:n, category:'고정비', user:'희정', amount:1000, memo:'' }));
+  T.renderHomeDashboard(all, [], [], 8);
+  if (!homeFixedText().includes('모두 기록했어요')) return '완료 문구 ' + homeFixedText();
+  T.renderHomeDashboard([], [], [], 8);
+  const t = homeFixedText();
+  return (!t.includes('남은 예상') && t.includes('0 / 5 결제')) || t;
+});
+check('제거된 요소(헤더 월 표시 · 준비 중 설정 메뉴)가 남아있지 않음', () => {
+  if (D.getElementById('header-month')) return '#header-month 잔존';
+  if (D.getElementById('manage-categories-btn')) return '#manage-categories-btn 잔존';
+  return true;
+});
+
 section('=== 5. 사용자 분리 막대 ===');
 check('공동(희정) 포함해 월 총액과 일치', () => {
   T.renderMonthlyUserSplit(FIX);
@@ -382,6 +418,22 @@ check('모달 오버레이가 백가드/z스태킹에 모두 등록', () => {
                  'filter-sheet-overlay','data-mgmt-overlay','manage-overlay','app-switcher-overlay'];
   const miss = modal.filter(id => !layers.includes(id) || !zov.includes(id));
   return miss.length === 0 || `미등록: ${miss}`;
+});
+
+// 이벤트 연결은 DOMContentLoaded 안에 있어 지금까지는 실행되지 않았다. 여기서 한 번 발생시켜
+// ① 연결 블록 전체가 예외 없이 끝나는지(삭제된 요소를 참조하는 리스너가 남으면 이후 연결이 전부 끊긴다)
+// ② 홈 고정비 요약 카드의 탭 동작을 함께 확인한다. 부팅 후반에 두는 건 다른 시나리오에 리스너가 끼지 않게 하기 위함.
+check('DOMContentLoaded 이벤트 연결 블록이 예외 없이 완료', () => {
+  const before = errors.length;
+  D.dispatchEvent(new window.Event('DOMContentLoaded'));
+  return errors.length === before || '\n          ' + errors.slice(before).join('\n          ');
+});
+check('홈 고정비 요약 탭 → 이번 달 월간 탭으로 이동', () => {
+  T.state.monthlyYear = 2020; T.state.monthlyMonth = 1;
+  D.getElementById('dash-fixed').click();
+  const now = new Date();
+  if (!D.getElementById('tab-monthly').classList.contains('active')) return '월간 탭 아님';
+  return eq(`${T.state.monthlyYear}-${T.state.monthlyMonth}`, `${now.getFullYear()}-${now.getMonth()+1}`, '월간 기준월');
 });
 
 section('=== 8. 최종 ===');

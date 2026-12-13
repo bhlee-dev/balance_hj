@@ -60,7 +60,7 @@ ID는 `Config.gs`(**gitignored**, GAS에만 push)의 `SPREADSHEET_ID_FALLBACK` +
 `getSpreadsheetId()`는 PropertiesService → Config.gs 폴백 순. ID를 Code.gs나 커밋 파일에 쓰지 말 것.
 
 ### 코드 변경 후에는 `npm test`
-`test/regression.js`가 `index.html`의 module 스크립트를 그대로 실행해 검증한다(58개 항목).
+`test/regression.js`가 `index.html`의 module 스크립트를 그대로 실행해 검증한다(64개 항목).
 집계·목록 렌더·사용자 분리 막대·기록 폼·오버레이 등록·XSS 이스케이프를 덮는다.
 **앱을 고쳤으면 커밋 전에 돌릴 것.** 실패는 대부분 진짜 회귀다.
 수정 전 버전과 대조하려면 `node test/regression.js <옛-index.html>`.
@@ -99,6 +99,7 @@ CSS 토큰(`--text-h1` 등)으로 되돌리면 375px 화면에서 금액 줄바�
 
 - **FAB(플로팅 버튼) 없음**: 입력은 하단 탭의 `기록` 탭으로만 접근.
 - **헤더 제목은 `가계부` 고정**: 탭(월간/연간/기록)이나 수정 모드에 따라 제목을 바꾸지 않는다. 현재 위치는 하단 탭, 수정 중 여부는 `edit-banner`로 표시. trip_hj(`여행`)·snowball_hj(`우상향`)와 동작 통일 — `showTab`/`fillFormWithExpense` 등에서 `#header-title`을 다시 쓰지 말 것.
+- **홈 고정비는 요약 카드 1장**: 항목별 목록(결제/미결제·예상액)은 월간 탭 `이번 달 고정비 내역`에만 둔다. 홈 `#dash-fixed`는 `N / 5 결제 · 남은 예상 · 미결제 목록`만 보여주고 탭하면 이번 달 월간으로 이동. 결제 판정은 월간과 같은 기준(`category==='고정비'` + `item.includes`)을 쓸 것 — 어긋나면 탭해서 넘어간 화면과 숫자가 다르다. 헤더에 월 표시(`#header-month`)를 다시 넣지 말 것(홈 카드·월간 상단과 3중 반복).
 - **카테고리 통합**: 고정비(관리비·가스비 등)는 별도 폼 없이 기록 탭 분류 세그먼트 `고정비` 선택 후 항목 드롭다운으로 입력.
 - **항상 다크모드**: 라이트 모드 분기 없음.
 - **사용자 식별자**: `'희'`(남편), `'정'`(아내), `'희정'`(공동비 전용, 고정비에만 사용). 구버전 DB 레코드에 `'남편'`/`'아내'` 잔존 — 프론트에서 자동 호환 처리. 신규 코드에 `'남편'`/`'아내'` 하드코딩 금지.
@@ -109,13 +110,13 @@ CSS 토큰(`--text-h1` 등)으로 되돌리면 375px 화면에서 금액 줄바�
 
 ## 릴리스 버전 규칙
 
-버전 문자열은 **세 곳을 항상 함께** 올린다 (현재 `v1.2.0`):
+버전 문자열은 **세 곳을 항상 함께** 올린다 (현재 `v1.3.0`):
 
 | 위치 | 값 |
 |---|---|
-| `index.html` `#header-version` | `v1.2.0` |
-| `index.html` 설정 시트 "버전 정보" | `v1.2.0` |
-| `sw.js` `const CACHE` | `balance-v1.2.0` |
+| `index.html` `#header-version` | `v1.3.0` |
+| `index.html` 설정 시트 "버전 정보" | `v1.3.0` |
+| `sw.js` `const CACHE` | `balance-v1.3.0` |
 
 `sw.js`의 `CACHE`를 안 올리면 서비스워커가 CDN·폰트를 cache-first로 영구 고정하므로
 Firebase SDK 버전을 바꿔도 기존 설치에 반영되지 않는다.

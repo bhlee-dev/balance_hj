@@ -110,7 +110,6 @@ body{display:flex;flex-direction:column;align-items:stretch}
 .app-switcher-item-label small{display:block;font-size:var(--text-micro);color:var(--text-muted);margin-top:2px;font-weight:var(--fw-regular)}
 #header-title{font-size:var(--text-h2);font-weight:var(--fw-semibold);color:var(--text);letter-spacing:var(--ls-normal)}
 #header-version{font-size:var(--text-micro);font-weight:var(--fw-medium);color:var(--text-muted);letter-spacing:.02em}
-#header-month{font-size:var(--text-caption);font-weight:var(--fw-regular);color:var(--text-muted);font-variant-numeric:tabular-nums}
 
 /* ══════════════════════════════════════════════ LAYOUT ═══ */
 #main-content{flex:1;overflow:hidden;display:flex;flex-direction:column}
@@ -165,9 +164,9 @@ body{display:flex;flex-direction:column;align-items:stretch}
 .amount-pill:active{transform:scale(0.96);border:1px solid rgba(255,255,255,0.8);color:#FFFFFF}
 
 
-#edit-banner{display:none;background:rgba(200,162,74,0.08);color:var(--warning);border:1px solid rgba(200,162,74,0.18);border-radius:var(--radius-md);padding:12px 16px;font-size:var(--text-caption);font-weight:var(--fw-medium);align-items:center;justify-content:space-between;margin-bottom:14px}
+#edit-banner{display:none;background:var(--surface-1);color:var(--text);border:1px solid rgba(255,255,255,0.18);border-radius:var(--radius-md);padding:12px 16px;font-size:var(--text-caption);font-weight:var(--fw-medium);align-items:center;justify-content:space-between;margin-bottom:14px}
 #edit-banner.show{display:flex}
-#edit-cancel{background:none;border:none;font-size:var(--text-caption);font-weight:var(--fw-semibold);cursor:pointer;color:var(--warning);padding:4px 8px;-webkit-tap-highlight-color:transparent}
+#edit-cancel{background:none;border:none;font-size:var(--text-caption);font-weight:var(--fw-semibold);cursor:pointer;color:var(--text-sub);padding:4px 8px;-webkit-tap-highlight-color:transparent}
 
 #save-btn-wrap{position:relative;overflow:hidden;border-radius:var(--radius-md);margin-top:6px}
 #save-btn{position:relative}
@@ -363,6 +362,13 @@ input[type="date"].form-card-input{-webkit-appearance:none;appearance:none}
 .dash-compare.save{color:var(--text-sub)}
 .dash-compare.over{color:var(--text-sub)}
 .dash-compare.flat{color:var(--text-muted)}
+/* 홈 고정비 요약 카드 — 탭하면 월간 탭(항목별 상세)으로 이동 */
+.dash-fixed-summary{padding-bottom:20px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .15s}
+.dash-fixed-summary:active{opacity:.6}
+.dash-fixed-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px}
+.dash-fixed-head .dash-title{margin-bottom:0}
+.dash-fixed-count{font-size:var(--text-caption);color:var(--text-sub);flex-shrink:0}
+.dash-fixed-expect{font-size:var(--text-body);font-weight:var(--fw-semibold);color:var(--text);letter-spacing:var(--ls-snug);margin-bottom:2px}
 .dash-row-right{text-align:right;flex-shrink:0;padding-left:12px}
 .dash-amount{font-size:var(--text-body);font-weight:var(--fw-semibold);color:var(--text);font-variant-numeric:tabular-nums;letter-spacing:var(--ls-snug)}
 
@@ -437,17 +443,10 @@ input[type="date"].form-card-input{-webkit-appearance:none;appearance:none}
         </button>
       </div>
       <div class="manage-group">
-        <div class="manage-group-title">가계부 설정</div>
-        <button class="manage-item" type="button" id="manage-categories-btn">
-          <span>분류 기준 및 고정비</span>
-          <span class="manage-item-chevron">›</span>
-        </button>
-      </div>
-      <div class="manage-group">
         <div class="manage-group-title">앱 정보</div>
         <div class="manage-item" style="cursor:default">
           <span>버전 정보</span>
-          <span class="manage-item-sub">v1.2.0</span>
+          <span class="manage-item-sub">v1.3.0</span>
         </div>
       </div>
     </div>
@@ -460,11 +459,10 @@ input[type="date"].form-card-input{-webkit-appearance:none;appearance:none}
   <header id="app-header">
     <div id="header-title-wrap">
       <span id="header-title">가계부</span>
-      <span id="header-version">v1.2.0</span>
+      <span id="header-version">v1.3.0</span>
       <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-muted);margin-left:1px;flex-shrink:0"><polyline points="6 9 12 15 18 9"/></svg>
     </div>
     <div style="display:flex;align-items:center;gap:12px">
-      <span id="header-month" class="num"></span>
       <button id="header-manage" type="button" aria-label="설정">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
       </button>
@@ -484,15 +482,15 @@ input[type="date"].form-card-input{-webkit-appearance:none;appearance:none}
       </div>
       <div style="padding:0 0 var(--sp-6);display:flex;flex-direction:column;gap:12px">
         <div class="dash-card" id="dash-living"></div>
-        <div class="dash-card" id="dash-fixed"></div>
+        <div class="dash-card dash-fixed-summary" id="dash-fixed" role="button" tabindex="0" aria-label="이번 달 고정비 — 월간에서 자세히 보기"></div>
       </div>
     </div>
 
     <div id="tab-record" class="tab-content">
       <div style="padding:20px 16px 0">
         <div id="edit-banner">
-          <span>✏️ 수정 중입니다 — 저장하면 기존 내용이 변경됩니다</span>
-          <button id="edit-cancel" type="button">✕ 취소</button>
+          <span>수정 중 — 저장하면 기존 내용이 변경됩니다</span>
+          <button id="edit-cancel" type="button">취소</button>
         </div>
         <div class="form-card">
           <div class="form-row">
@@ -1352,7 +1350,6 @@ window.showTab = function(tabName) {
 async function loadHomeData() {
   const now = new Date();
   const year = now.getFullYear(), month = now.getMonth() + 1;
-  document.getElementById('header-month').textContent = `${year}년 ${month}월`;
 
   const prevMonth = month === 1 ? 12 : month - 1;
   const prevYear  = month === 1 ? year - 1 : year;
@@ -1445,7 +1442,7 @@ function renderHomeSkeleton() {
   document.getElementById('home-total').innerHTML = '<div class="skeleton" style="width:140px;height:32px;border-radius:6px"></div>';
   document.getElementById('home-pace').textContent = '';
   document.getElementById('dash-living').innerHTML = [0,1,2].map(() => '<div class="skeleton" style="height:44px;margin:6px 0;border-radius:6px"></div>').join('');
-  document.getElementById('dash-fixed').innerHTML  = [0,1].map(() => '<div class="skeleton" style="height:44px;margin:6px 0;border-radius:6px"></div>').join('');
+  document.getElementById('dash-fixed').innerHTML  = '<div class="skeleton" style="height:44px;margin:6px 0;border-radius:6px"></div>';
 }
 function renderMonthlySkeleton() {
   document.getElementById('m-total').innerHTML = '<div class="skeleton" style="width:70px;height:18px;border-radius:4px"></div>';
@@ -1520,40 +1517,23 @@ function renderHomeDashboard(curr, prev, ly, month) {
       }).join('');
   document.getElementById('dash-living').innerHTML = '<div class="dash-title">생활비 하이라이트</div>' + livHtml;
 
-  const currFixed = {}, prevFixed = {}, lyFixed = {};
-  (curr || []).filter(e => e.category === '고정비').forEach(e => currFixed[e.item] = (currFixed[e.item] || 0) + e.amount);
-  (prev || []).filter(e => e.category === '고정비').forEach(e => prevFixed[e.item] = (prevFixed[e.item] || 0) + e.amount);
-  (ly || []).filter(e => e.category === '고정비').forEach(e => lyFixed[e.item] = (lyFixed[e.item] || 0) + e.amount);
-
-  const paidItems = MONTHLY_FIXED_ITEMS.filter(i => currFixed[i] > 0);
-  const unpaidItems = MONTHLY_FIXED_ITEMS.filter(i => !(currFixed[i] > 0));
-  const orderedItems = paidItems.concat(unpaidItems);
-
-  let fixHtml = orderedItems.map(item => {
-    const paid = currFixed[item] > 0, isTax = item === '세금';
-    const refFixed = isTax ? lyFixed : prevFixed, refLabel = isTax ? `작년 ${month}월` : '지난달';
-    const refAmount = refFixed[item] || 0, hasRef = refAmount > 0;
-    
-    let amtHtml, cmpHtml;
-    if (paid) {
-      const diff = currFixed[item] - refAmount;
-      amtHtml = `<div class="dash-amount">${formatMoney(currFixed[item])}</div>`;
-      cmpHtml = !hasRef ? `<div class="dash-compare flat">${refLabel} 데이터 없음</div>`
-        : diff < 0 ? `<div class="dash-compare save">↘ ${refLabel}보다 ${formatNum(Math.abs(diff))}원 줄었어요</div>`
-        : diff > 0 ? `<div class="dash-compare over">↗ ${refLabel}보다 ${formatNum(diff)}원 올랐어요</div>`
-        : `<div class="dash-compare flat">${refLabel}과 같아요</div>`;
-    } else {
-      amtHtml = '<div class="dash-amount" style="color:var(--text-muted);font-size:var(--text-caption)">결제 전</div>';
-      cmpHtml = hasRef ? `<div class="dash-compare flat">예상: ${formatMoney(refAmount)} (${refLabel} 기준)</div>` : '<div class="dash-compare flat">기준 데이터 없음</div>';
-    }
-    return `<div class="dash-row">
-      <div class="dash-row-left"><span class="dash-row-icon">🏢</span><div><div class="dash-row-name">${escHtml(item)}</div>${cmpHtml}</div></div>
-      <div class="dash-row-right">${amtHtml}</div>
-    </div>`;
-  }).join('');
-
-  if (orderedItems.length === 0) fixHtml = '<div class="dash-compare flat" style="padding:4px 0 12px">고정비 항목이 없어요.</div>';
-  document.getElementById('dash-fixed').innerHTML = '<div class="dash-title">이번 달 주요 고정비</div>' + fixHtml;
+  // 홈은 '남은 고정비' 요약만 보여준다 — 항목별 상세는 월간 탭 '이번 달 고정비 내역'에 있다(두 화면 중복 제거).
+  // 매칭 기준은 월간(renderMonthlyFixedBreakdown)과 같게 category==='고정비' + includes:
+  // 카드를 탭하면 월간으로 넘어가므로, 두 화면의 결제/미결제 판정이 어긋나면 안 된다.
+  const fixedSum = (rows, name) => (rows || [])
+    .filter(e => e.category === '고정비' && e.item && e.item.includes(name))
+    .reduce((s, e) => s + (Number(e.amount) || 0), 0);
+  const unpaidItems = MONTHLY_FIXED_ITEMS.filter(n => !(fixedSum(curr, n) > 0));
+  const paidCount = MONTHLY_FIXED_ITEMS.length - unpaidItems.length;
+  // 예상액: 세금은 연 단위라 작년 같은 달, 나머지는 지난달 기준 (기존 항목별 '예상' 문구와 같은 기준)
+  const expected = unpaidItems.reduce((s, n) => s + fixedSum(n === '세금' ? ly : prev, n), 0);
+  const fixSub = unpaidItems.length === 0
+    ? '<div class="dash-compare flat">이번 달 고정비를 모두 기록했어요</div>'
+    : (expected > 0 ? `<div class="dash-fixed-expect num">남은 예상 ${formatMoney(expected)}</div>` : '')
+      + `<div class="dash-compare flat">미결제 · ${unpaidItems.map(escHtml).join(', ')}</div>`;
+  document.getElementById('dash-fixed').innerHTML =
+    `<div class="dash-fixed-head"><span class="dash-title">이번 달 고정비</span>`
+    + `<span class="dash-fixed-count num">${paidCount} / ${MONTHLY_FIXED_ITEMS.length} 결제 ›</span></div>${fixSub}`;
 }
 
 function renderMonthlySummary(s) {
@@ -2682,10 +2662,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     window.location.reload();
   });
-  // native alert 대신 앱 공통 토스트 사용 (준비 중 플레이스홀더)
-  document.getElementById('manage-categories-btn').addEventListener('click', () => {
-    showToast('고정비 및 카테고리 편집 기능은 준비 중입니다.');
-  });
+  // 홈 고정비 요약 → 이번 달 월간 화면 (월간이 다른 달에 머물러 있어도 이번 달로 맞춘다)
+  const openFixedDetail = () => {
+    const now = new Date();
+    state.monthlyYear = now.getFullYear(); state.monthlyMonth = now.getMonth() + 1;
+    window.showTab('monthly');
+  };
+  const dashFixedEl = document.getElementById('dash-fixed');
+  dashFixedEl.addEventListener('click', openFixedDetail);
+  dashFixedEl.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openFixedDetail(); } });
   document.getElementById('sync-diagnose-btn').addEventListener('click', runSyncDiagnosis);
   document.getElementById('sync-retry-btn').addEventListener('click', runSyncDiagnosis);
   document.getElementById('sync-apply-btn').addEventListener('click', function() {
